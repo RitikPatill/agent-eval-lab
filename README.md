@@ -1,6 +1,8 @@
 # AgentEval Lab
 
-> **Work in Progress** — M1 scaffold, M5 storage/API layer, and M7 compare/regression view complete. Core evaluation functionality (M2–M4, M6) ships next.
+> **Work in Progress** — M1 scaffold, M5 storage/API layer, M7 compare/regression view, and M8 demo + quickstart complete. Core evaluation functionality (M2–M4, M6) ships next.
+
+![Compare view](docs/screenshot.png)
 
 [![CI](https://github.com/agenteval-lab/agent-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/agenteval-lab/agent-eval-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -45,11 +47,19 @@ AgentEval Lab is an opinionated reference implementation of how to evaluate agen
 - **TypeScript types** — `web/src/types/api.ts` exports `RunItem`, `ScoreDelta`, `TaskCompare`, `CompareResponse`.
 - **Tests** — `tests/test_regression.py` (8 unit tests) and `tests/test_api_compare.py` (4 integration tests); all 12 pass.
 
+### M8 — Demo + Quickstart
+
+- **`record_demo.sh`** — single command to seed the DB, start both servers, and print dashboard URLs. Works on macOS, Linux, and WSL.
+- **`scripts/seed_demo.py`** — idempotent seed script that inserts two realistic demo runs (`r_001` baseline avg 4.3, `r_002` regression avg 3.0) with 12 rubric scores into a fresh SQLite DB.
+- **Datasets** — `datasets/research_qa.yaml` (3 factual Q&A tasks) and `datasets/tool_use.yaml` (2 tool-use tasks).
+- **Agent stubs** — `agents/v1_researcher.py` (good baseline) and `agents/v2_researcher.py` (intentional regression).
+- **`docs/quickstart.md`** — copy-pasteable setup guide with one-command demo flow.
+- **`docs/screenshot.png` / `docs/demo.gif`** — placeholder files (replace with real captures after running the demo).
+
 ## Planned features (M2–M4, M6)
 
 - **Agent harness** — ReAct-style agent loop with tool use (calculator, web-fetch, file-read). *(M2)*
-- **Datasets** — YAML task files with `prompt`, `expected_outcome`, `rubric`. *(M3)*
-- **CLI runner** — `aelab run dataset.yaml --agent agents/researcher.py`. *(M3)*
+- **CLI runner** — `aelab run dataset.yaml --agent agents/researcher.py` wired to real pipeline. *(M3)*
 - **LLM-as-judge** — structured Claude rubric scoring per trace. *(M4)*
 - **Trace viewer** — collapsible step-by-step agent trace in the dashboard. *(M6)*
 
@@ -73,6 +83,20 @@ flowchart LR
 ---
 
 ## Quickstart
+
+### One-command demo (M8)
+
+Run the full v1 vs v2 comparison flow from a fresh clone:
+
+```bash
+git clone <repo-url>
+cd agent-eval-lab
+bash record_demo.sh
+```
+
+The script installs dependencies, seeds the SQLite DB with two demo runs, starts the FastAPI backend on port 8000 and the Next.js dashboard on port 3000, and prints clickable URLs. See [`docs/quickstart.md`](docs/quickstart.md) for the full URL reference.
+
+### Manual setup
 
 ```bash
 # Install the Python package in editable mode with dev tools
@@ -113,8 +137,18 @@ agent-eval-lab/
     db.py                   # sqlite schema + queries (M7)
     api.py                  # fastapi app — /api/runs, /api/compare (M7)
     regression.py           # pure delta + regression logic (M7)
-  agents/                   # example agent configs (M2+)
-  datasets/                 # research_qa.yaml, tool_use.yaml (M3)
+  agents/
+    v1_researcher.py        # baseline agent stub (M8)
+    v2_researcher.py        # regression agent stub (M8)
+  datasets/
+    research_qa.yaml        # 3 factual Q&A tasks (M8)
+    tool_use.yaml           # 2 tool-use tasks (M8)
+  scripts/
+    seed_demo.py            # idempotent DB seed: r_001 baseline, r_002 regression (M8)
+  docs/
+    quickstart.md           # copy-pasteable setup + demo guide (M8)
+    screenshot.png          # compare view capture (M8 — replace with real screenshot)
+    demo.gif                # demo recording placeholder (M8 — replace with real GIF)
   tests/
     test_scaffold.py        # version + stub smoke tests
     test_regression.py      # unit tests for regression logic (M7)
@@ -131,6 +165,7 @@ agent-eval-lab/
         CompareTable.tsx    # collapsible per-task delta table (M7)
         ScoreDelta.tsx      # coloured score chip (M7)
         RunSelectorForm.tsx # two-dropdown run picker (M7)
+  record_demo.sh            # end-to-end demo: seed → start servers → print URLs (M8)
   .github/workflows/ci.yml  # ruff + pytest on push/PR
   pyproject.toml
 ```
@@ -148,6 +183,7 @@ agent-eval-lab/
 | M5 | SQLite storage + FastAPI backend | complete (shipped in M7) |
 | M6 | Next.js dashboard: runs list + trace viewer | planned |
 | M7 | Compare page + regression detector | **complete** |
+| M8 | Demo script, seed data, datasets, agent stubs, quickstart docs | **complete** |
 
 ---
 

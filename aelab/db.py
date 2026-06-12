@@ -33,13 +33,18 @@ CREATE TABLE IF NOT EXISTS scores (
 """
 
 
+def init_db(conn: sqlite3.Connection) -> None:
+    """Run DDL to create tables if they don't exist."""
+    conn.executescript(DDL)
+    conn.commit()
+
+
 def get_connection(path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
-    conn.executescript(DDL)
-    conn.commit()
+    init_db(conn)
     return conn
 
 
