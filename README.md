@@ -1,6 +1,6 @@
 # AgentEval Lab
 
-> **Work in Progress** — M1 (scaffold) complete. Core functionality ships in M2–M6; see the Roadmap below.
+> **Work in Progress** — M1 scaffold, M5 storage/API layer, and M7 compare/regression view complete. Core evaluation functionality (M2–M4, M6) ships next.
 
 [![CI](https://github.com/agenteval-lab/agent-eval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/agenteval-lab/agent-eval-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -19,24 +19,39 @@ AgentEval Lab is an opinionated reference implementation of how to evaluate agen
 
 ---
 
-## What works now (M1)
+## What works now
 
+### M1 — Scaffold
 - **Python package** — `aelab` installs via `pip install -e ".[dev]"`, exposes an `aelab` CLI entry-point, and reports `aelab.__version__ == "0.1.0"`.
 - **Module stubs** — `agent`, `runner`, `judge`, `db`, `api`, and `tools` exist as importable stubs that raise `NotImplementedError` so downstream tests can wire up before implementations land.
-- **Dev tooling** — `ruff` (lint + import sort) and `pytest` configured in `pyproject.toml`; scaffold tests verify the version string and that stubs raise correctly.
+- **Dev tooling** — `ruff` (lint + import sort) and `pytest` configured in `pyproject.toml`.
 - **CI** — GitHub Actions workflow runs `ruff check` and `pytest` on every push and pull request.
-- **Next.js scaffold** — `web/` bootstrapped with Next.js 14, TypeScript, and Tailwind CSS; renders a placeholder home page.
-- **Repo structure** — `agents/` and `datasets/` directories in place; `.gitignore` covers Python and Node artefacts; MIT `LICENSE` present.
+- **Next.js scaffold** — `web/` bootstrapped with Next.js 14, TypeScript, and Tailwind CSS.
 
-## Planned features
+### M7 — Compare & Regression View
+- **`aelab/db.py`** — SQLite schema (`runs`, `task_runs`, `scores`) with full query layer including `get_scores_for_run`, `get_run_preceding`, and `has_regression_vs_prior`.
+- **`aelab/regression.py`** — Pure `compute_deltas` + `is_regression` functions; groups flat score rows by `task_id × axis`, computes `delta = score_b − score_a`, and flags tasks where any axis drops by ≥ 1.
+- **`aelab/api.py`** — FastAPI app with CORS:
+  - `GET /api/runs` — lists all runs with `has_regression` flag.
+  - `GET /api/runs/{run_id}` — single run detail.
+  - `GET /api/compare?a=<id>&b=<id>` — per-task score deltas, REGRESSION badges, judge justifications for both runs.
+- **Dashboard pages** (`web/src/app/`):
+  - `/runs` — table of runs with ⚠ regression badge and "Compare →" link.
+  - `/compare` — run selector form (when no params) or full comparison table.
+- **Dashboard components** (`web/src/components/`):
+  - `CompareTable` — collapsible rows with per-axis score deltas and REGRESSION badge.
+  - `ScoreDelta` — score chip coloured red/green/gray by sign.
+  - `RunSelectorForm` — client-side two-dropdown form.
+- **TypeScript types** — `web/src/types/api.ts` exports `RunItem`, `ScoreDelta`, `TaskCompare`, `CompareResponse`.
+- **Tests** — `tests/test_regression.py` (8 unit tests) and `tests/test_api_compare.py` (4 integration tests); all 12 pass.
 
-- **Agent harness** — ReAct-style agent loop with tool use (calculator, web-fetch, file-read); every thought, tool call, and observation captured as a structured trace. *(M2)*
-- **Datasets** — YAML files describing tasks (`prompt`, `expected_outcome`, `rubric`); `research_qa` and `tool_use` example datasets. *(M3)*
-- **CLI runner** — `aelab run dataset.yaml --agent agents/researcher.py` drives the full eval loop and emits a run ID. *(M3)*
-- **LLM-as-judge** — a separate Claude call grades each trace on correctness, tool efficiency, hallucination, and format compliance; returns structured JSON scores + justifications. *(M4)*
-- **Storage** — SQLite backend for runs, traces, and scores; zero external infrastructure. *(M5)*
-- **REST API** — FastAPI layer that the dashboard consumes. *(M5)*
-- **Dashboard** — Next.js UI: Runs list, collapsible Trace viewer, and Compare view showing per-task score deltas with a regression badge. *(M6)*
+## Planned features (M2–M4, M6)
+
+- **Agent harness** — ReAct-style agent loop with tool use (calculator, web-fetch, file-read). *(M2)*
+- **Datasets** — YAML task files with `prompt`, `expected_outcome`, `rubric`. *(M3)*
+- **CLI runner** — `aelab run dataset.yaml --agent agents/researcher.py`. *(M3)*
+- **LLM-as-judge** — structured Claude rubric scoring per trace. *(M4)*
+- **Trace viewer** — collapsible step-by-step agent trace in the dashboard. *(M6)*
 
 ---
 
@@ -95,18 +110,27 @@ agent-eval-lab/
     tools/                  # tool implementations (stub — M2)
     runner.py               # dataset → agent → judge → db (stub — M3)
     judge.py                # LLM-as-judge (stub — M4)
-    db.py                   # sqlite schema + queries (stub — M5)
-    api.py                  # fastapi app (stub — M5)
+    db.py                   # sqlite schema + queries (M7)
+    api.py                  # fastapi app — /api/runs, /api/compare (M7)
+    regression.py           # pure delta + regression logic (M7)
   agents/                   # example agent configs (M2+)
   datasets/                 # research_qa.yaml, tool_use.yaml (M3)
   tests/
     test_scaffold.py        # version + stub smoke tests
-  web/                      # next.js 14 + tailwind scaffold
-    src/app/
-      page.tsx              # placeholder home page
-      layout.tsx
-    src/app/runs/           # run list + trace viewer (M6)
-    src/app/compare/        # regression compare view (M6)
+    test_regression.py      # unit tests for regression logic (M7)
+    test_api_compare.py     # integration tests for compare endpoint (M7)
+  web/                      # next.js 14 + tailwind
+    src/
+      types/api.ts          # shared TypeScript types (M7)
+      app/
+        page.tsx            # placeholder home page
+        layout.tsx
+        runs/page.tsx       # runs list with regression badge (M7)
+        compare/page.tsx    # compare view with score deltas (M7)
+      components/
+        CompareTable.tsx    # collapsible per-task delta table (M7)
+        ScoreDelta.tsx      # coloured score chip (M7)
+        RunSelectorForm.tsx # two-dropdown run picker (M7)
   .github/workflows/ci.yml  # ruff + pytest on push/PR
   pyproject.toml
 ```
@@ -121,10 +145,9 @@ agent-eval-lab/
 | M2 | Agent harness + tools (calculator, web-fetch, file-read) | planned |
 | M3 | Dataset loader + CLI runner | planned |
 | M4 | LLM-as-judge with structured rubric scoring | planned |
-| M5 | SQLite storage + FastAPI backend | planned |
-| M6 | Next.js dashboard: runs list, trace viewer, compare view | planned |
-
-<!-- TODO: update status column as milestones ship -->
+| M5 | SQLite storage + FastAPI backend | complete (shipped in M7) |
+| M6 | Next.js dashboard: runs list + trace viewer | planned |
+| M7 | Compare page + regression detector | **complete** |
 
 ---
 
