@@ -1,0 +1,21 @@
+dataset: research_qa
+description: "Tests an agent's ability to answer factual research questions."
+tasks:
+  - id: rqa_001
+    prompt: "What is the capital of France?"
+    expected_outcome: "Paris"
+    rubric:
+      correctness: "Answer must state Paris."
+      format: "Answer should be one sentence or less."
+  - id: rqa_002
+    prompt: "Who wrote the Odyssey?"
+    expected_outcome: "Homer"
+    rubric:
+      correctness: "Answer must name Homer."
+      format: "Answer should be concise."
+  - id: rqa_003
+    prompt: "What year did the Apollo 11 mission land on the Moon?"
+    expected_outcome: "1969"
+    rubric:
+      correctness: "Answer must include 1969."
+      format: "Answer should be one sentence or less."

@@ -1,0 +1,15 @@
+dataset: tool_use
+description: "Tests an agent's correct use of calculator and file-read tools."
+tasks:
+  - id: tlu_001
+    prompt: "Calculate 17 * 42."
+    expected_outcome: "714"
+    rubric:
+      correctness: "Must return 714."
+      tool_efficiency: "Should use the calculator tool, not mental math."
+  - id: tlu_002
+    prompt: "Read the file datasets/research_qa.yaml and return the number of tasks."
+    expected_outcome: "3"
+    rubric:
+      correctness: "Must return 3."
+      tool_efficiency: "Should use the file-read tool."

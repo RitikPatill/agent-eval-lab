@@ -21,3 +21,17 @@ def test_judge_stub_raises():
     j = Judge()
     with pytest.raises(NotImplementedError):
         j.score({}, [])
+
+
+import pathlib
+
+
+def test_datasets_exist():
+    assert pathlib.Path("datasets/research_qa.yaml").exists()
+    assert pathlib.Path("datasets/tool_use.yaml").exists()
+
+
+def test_docs_placeholders_exist():
+    assert pathlib.Path("docs/screenshot.png").exists()
+    assert pathlib.Path("docs/demo.gif").exists()
+    assert pathlib.Path("docs/quickstart.md").exists()
