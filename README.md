@@ -1,5 +1,9 @@
 # AgentEval Lab
 
+
+> **Video walkthrough:** https://youtu.be/rVIvr8eDdVM
+> **60-second overview:** https://youtu.be/Rv5FMktWmzE
+
 > Open-source agent evaluation harness: run agents against datasets, capture traces, score with rubric-based LLM-judges, and view regressions in a web dashboard.
 
 <!-- TODO: replace with a 5-10 second demo gif. Record with ScreenToGif on
